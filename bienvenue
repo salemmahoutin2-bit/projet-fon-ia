@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fon IA — Bienvenue</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#fff;color:#0f172a;min-height:100vh;display:flex;justify-content:center}
+#app{width:100%;max-width:640px;padding:18px 20px 110px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.ret{background:none;border:none;font-size:1.5rem;color:#64748b;cursor:pointer}
+.barre{flex:1;height:14px;background:#e2e8f0;border-radius:10px;overflow:hidden}
+.barre i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#1d4ed8);border-radius:10px;transition:width .4s}
+.pass{color:#94a3b8;font-weight:700;cursor:pointer;font-size:.85rem}
+.scene{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.bulle{position:relative;border:2px solid #e2e8f0;border-radius:16px;padding:14px 18px;font-size:1.1rem;font-weight:600}
+.bulle::before{content:"";position:absolute;left:-8px;top:50%;width:14px;height:14px;background:#fff;border-left:2px solid #e2e8f0;border-bottom:2px solid #e2e8f0;transform:translateY(-50%) rotate(45deg)}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{display:flex;justify-content:space-between;align-items:center;text-align:left;font:inherit;font-weight:700;background:#fff;color:#334155;border:2px solid #e2e8f0;border-bottom-width:4px;border-radius:16px;padding:16px 18px;cursor:pointer;transition:.15s}
+.opt:hover{background:#f8fafc}.opt.on{border-color:#38bdf8;background:#e0f2fe;color:#0369a1}
+.opt small{font-weight:600;color:#94a3b8}
+.feat{display:flex;gap:14px;align-items:center;padding:12px 0}.feat span{font-size:2rem}.feat b{display:block}.feat p{color:#64748b;font-size:.92rem}
+.bas{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #e2e8f0;padding:16px 20px;display:flex;justify-content:center}
+.cont{width:100%;max-width:600px;font:inherit;font-weight:800;letter-spacing:1px;color:#fff;background:linear-gradient(135deg,#38bdf8,#1d4ed8);border:none;border-bottom:4px solid #1e3a8a;border-radius:16px;padding:14px;cursor:pointer}
+.cont:disabled{background:#e2e8f0;border-color:#cbd5e1;color:#94a3b8;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="mascotte.js"></script>
+<script>
+const cle=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k));
+let UID='';try{UID=JSON.parse(localStorage.getItem(cle)).user.id}catch(e){}
+if(!UID)location.replace('index.html');
+const S=[
+ {t:'info',m:"Bienvenue ! Je suis ta mascotte. On apprend le Fon ensemble ?"},
+ {t:'choix',k:'source',m:"Comment as-tu entendu parler de Fon IA ?",o:['👨‍👩‍👧 Famille ou amis','📱 Réseaux sociaux','🔎 Recherche Google','🏫 École ou université','✨ Autre'],r:"Ravi que tu sois là !"},
+ {t:'choix',k:'raison',m:"Pourquoi veux-tu apprendre le Fon ?",o:['👪 Parler avec ma famille','🌍 Découvrir ma culture','✈️ Préparer un voyage au Bénin','📖 M\'aider dans mes études','🎉 Me divertir','💬 Autre'],
+  r:["Parler avec ses proches, c'est précieux !","Belle façon de découvrir le Bénin !","Parler la langue locale te sera très utile !","On va t'aider à réussir !","Moi aussi, j'adore m'amuser !","On a tous une bonne raison d'apprendre !"]},
+ {t:'choix',k:'niveau',m:"Tu as déjà des bases en Fon ?",o:['Je débute en Fon','Je connais quelques mots de base','Je peux avoir une conversation simple','Je peux parler de sujets variés'],
+  r:["D'accord, on va commencer par les bases !","Super, tu as déjà de l'avance !","Très bien, on va enrichir ton vocabulaire !","Impressionnant ! On va perfectionner ça !"]},
+ {t:'liste',m:"Regarde tout ce que tu pourras faire !",l:[['💬','Parle avec assurance',"Discute avec l'IA et écris avec le clavier Fon"],['📚','Enrichis ton vocabulaire',"Salutations, nombres, marché, famille…"],['🔥','Prends de bonnes habitudes',"Leçons courtes, XP et série de jours"]]},
+ {t:'choix',k:'objectif',m:"Quel est ton objectif quotidien ?",o:[['5 min/jour','Tranquille'],['10 min/jour','Normal'],['15 min/jour','Intensif'],['20 min/jour','Extrême']],
+  r:[25,50,75,100].map(n=>`Ça représente ${n} mots pour ta première semaine !`)},
+ {t:'choix',k:'depart',m:"Par quoi veux-tu commencer ?",o:['📘 Commencer par les bases',"💬 Discuter avec l'IA"],r:"Parfait, c'est parti !"}
+];
+let i=0,sel=null;const rep={};
+const app=document.getElementById('app');
+function corps(s){
+  if(s.t==='liste')return s.l.map(([a,b,c])=>`<div class="feat"><span>${a}</span><div><b>${b}</b><p>${c}</p></div></div>`).join('');
+  if(s.t==='choix')return s.o.map((o,k)=>Array.isArray(o)?`<button class="opt ${sel===k?'on':''}" onclick="pick(${k})">${o[0]}<small>${o[1]}</small></button>`:`<button class="opt ${sel===k?'on':''}" onclick="pick(${k})">${o}</button>`).join('');
+  return '';
+}
+function rend(){
+  const s=S[i],ok=s.t!=='choix'||sel!==null;
+  const r=sel!==null&&s.r?(Array.isArray(s.r)?s.r[sel]:s.r):s.m;
+  app.innerHTML=`<div class="top"><button class="ret" onclick="retour()" style="${i?'':'visibility:hidden'}">←</button><div class="barre"><i style="width:${i/S.length*100}%"></i></div><a class="pass" onclick="passer()">Passer</a></div>
+  <div class="scene"><div id="mas">${Mascotte.html(96,sel===null?'parle':'content')}</div><div class="bulle">${r}</div></div>
+  <div class="opts">${corps(s)}</div>
+  <div class="bas"><button class="cont" onclick="suite()" ${ok?'':'disabled'}>CONTINUER</button></div>`;
+  if(sel===null)setTimeout(()=>{const e=document.querySelector('#mas svg');if(e&&e.getAttribute('class').includes('parle'))Mascotte.etat(e,'')},1400);
+}
+function pick(k){sel=k;rend();}
+function retour(){if(i>0){i--;sel=null;rend();}}
+function sauve(extra){localStorage.setItem('fonprefs_'+UID,JSON.stringify(Object.assign({done:1},rep,extra||{})));}
+function passer(){sauve();location.replace('accueil.html');}
+function suite(){
+  const s=S[i];
+  if(s.k)rep[s.k]=sel;
+  if(s.k==='objectif')rep.motsSemaine=[25,50,75,100][sel];
+  i++;sel=null;
+  if(i>=S.length){sauve();location.replace(rep.depart===1?'index.html#ia':'apprendre.html');return;}
+  rend();
+}
+rend();
+</script>
+</body>
+</html>

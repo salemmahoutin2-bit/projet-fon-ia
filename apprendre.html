@@ -49,6 +49,7 @@ button{font:inherit;cursor:pointer;border:none}
   <div id="vue"></div>
   <p class="note">Les mots marqués « à valider » n'ont pas encore été relus par un locuteur natif.</p>
 </div>
+<script src="mascotte.js"></script>
 <script>
 /* ===== CONTENU À COMPLÉTER / CORRIGER =====
    m = mot en Fon, f = français, alt = autres traductions acceptées (ex: alt:['Comment vas-tu ?']), audio = chemin d'un fichier (ex: 'audio/bonjour.mp3'), ok = true quand relu par un locuteur natif */
@@ -321,8 +322,8 @@ function exo(){
 function dessiner(){
   const w=P.w,band=P.etat==='cours'
     ?`<button class="btn" style="width:100%;margin-top:6px" ${P.sel.length?'':'disabled'} onclick="verif()">Vérifier</button>`
-    :P.etat==='ok'?`<div class="band ok"><b>Excellent ! 🎉</b><button class="btn" onclick="suite()">Continuer</button></div>`
-    :`<div class="band ko"><div><b>Solution :</b> ${w.f}</div><button class="btn" onclick="suite()">Continuer</button></div>`;
+    :P.etat==='ok'?`<div class="band ok">${mrow(true)}<button class="btn" onclick="suite()">Continuer</button></div>`
+    :`<div class="band ko"><div>${mrow(false)}<b>Solution :</b> ${w.f}</div><button class="btn" onclick="suite()">Continuer</button></div>`;
   vue.innerHTML=`<div class="barre"><i style="width:${(P.n-P.f.length)/P.n*100}%"></i></div><div class="card"><small class="fr">Traduis en français</small><div class="gros">${w.m} ${w.audio?`<button class="btn sec" onclick="lire('${w.audio}')">🔊</button>`:''}</div><div class="zone">${P.sel.map(i=>`<button class="chip" onclick="ret(${i})">${P.bank[i]}</button>`).join('')}</div><div class="banque">${P.bank.map((m,i)=>P.sel.includes(i)?'':`<button class="chip" onclick="aj(${i})">${m}</button>`).join('')}</div></div>${band}`;
 }
 function aj(i){if(P.etat!=='cours')return;P.sel.push(i);dessiner();}
@@ -336,6 +337,8 @@ function suite(){const w=P.f.shift();if(P.etat==='ko')P.f.push(w);exo();}
 function uid(){const k=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k));try{return JSON.parse(localStorage.getItem(k)).user.id}catch(e){return 'invite'}}
 function prog(){try{return Object.assign({done:{},xp:0,streak:0,last:''},JSON.parse(localStorage.getItem('fonprog_'+uid())))}catch(e){return {done:{},xp:0,streak:0,last:''}}}
 function sauve(p){localStorage.setItem('fonprog_'+uid(),JSON.stringify(p));}
+const OKS=['Excellent !','Bravo !','Super !','Bien joué !'],KOS=['Pas grave, on réessaie !','Presque !','Courage !'];
+const mrow=ok=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">${Mascotte.html(56,ok?'content':'triste')}<b>${(ok?OKS:KOS)[Math.floor(Math.random()*(ok?4:3))]}</b></div>`;
 const mel=a=>a.sort(()=>Math.random()-.5);
 function chemin(t){
   if(!t.mots.length)return '';
@@ -364,7 +367,7 @@ function repL(b,bon){
   document.querySelectorAll('.opt').forEach(o=>o.disabled=true);
   b.classList.add(bon?'ok':'ko');
   if(bon){if(!it.fail)L.xp+=10;}else it.fail=true;
-  document.getElementById('bd').innerHTML=bon?`<div class="band ok"><b>Excellent ! 🎉</b><button class="btn" onclick="sq(true)">Continuer</button></div>`:`<div class="band ko"><div><b>Solution :</b> ${sol}</div><button class="btn" onclick="sq(false)">Continuer</button></div>`;
+  document.getElementById('bd').innerHTML=bon?`<div class="band ok">${mrow(true)}<button class="btn" onclick="sq(true)">Continuer</button></div>`:`<div class="band ko"><div>${mrow(false)}<b>Solution :</b> ${sol}</div><button class="btn" onclick="sq(false)">Continuer</button></div>`;
 }
 function sq(bon){const it=L.q.shift();if(!bon)L.q.push(it);qcm();}
 function construire(){
@@ -377,7 +380,7 @@ function fini(){
   sauve(pr);
   const nbL=Math.ceil(L.t.mots.length/3),suiv=L.i+1<nbL,nom=nomComplet();
   const ligne=w=>`<div class="mot"><div><div class="f">${w.m}</div><div class="fr">${w.f}</div></div>${w.audio?`<button class="btn sec" onclick="lire('${w.audio}')">🔊</button>`:''}</div>`;
-  let html=`<div class="card fete"><div style="font-size:3rem">${suiv?'🎉':'🏆'}</div><h2>${suiv?'Leçon terminée':'Thème terminé'} !</h2>${nom?`<p class="gros" style="font-size:1.5rem">Bravo ${nom}</p>`:''}<p class="fr">Vous venez d'apprendre ${suiv?'ces '+L.chunk.length+' mots':'tout le thème « '+L.t.nom+' »'}.</p><p class="gros" style="color:#1d4ed8">+${xp} XP</p><p class="fr">🔥 ${pr.streak} jour${pr.streak>1?'s':''} d'affilée</p></div>`;
+  let html=`<div class="card fete">${Mascotte.html(110,'content')}<h2>${suiv?'Leçon terminée':'Thème terminé'} !</h2>${nom?`<p class="gros" style="font-size:1.5rem">Bravo ${nom}</p>`:''}<p class="fr">Vous venez d'apprendre ${suiv?'ces '+L.chunk.length+' mots':'tout le thème « '+L.t.nom+' »'}.</p><p class="gros" style="color:#1d4ed8">+${xp} XP</p><p class="fr">🔥 ${pr.streak} jour${pr.streak>1?'s':''} d'affilée</p></div>`;
   html+=`<div class="card"><h2>À retenir dans cette leçon</h2>${L.chunk.map(ligne).join('')}</div>`;
   if(!suiv)html+=`<div class="card"><h2>Récapitulatif des leçons</h2>${Array.from({length:nbL},(_,i)=>`<div style="margin:10px 0"><b>Leçon ${i+1}</b><div class="fr">${L.t.mots.slice(3*i,3*i+3).map(w=>w.m+' = '+w.f).join(' · ')}</div></div>`).join('')}</div>`;
   html+=`<button class="btn sec" onclick="theme('${L.id}')">Retour au parcours</button> `+(suiv?`<button class="btn" onclick="lecon('${L.id}',${L.i+1})">Leçon suivante</button>`:'');
