@@ -30,11 +30,17 @@ a.carte:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(29,78,216,.
   <a class="carte" href="index.html#ia"><div class="ico">💬</div><h2>Parler avec l'IA</h2><p>Écris en Fon ou en français avec ton clavier Fon et discute avec l'assistant.</p><span class="go">Ouvrir le chat →</span></a>
   <a class="carte" href="apprendre.html"><div class="ico">📚</div><h2>Apprendre le Fon</h2><p>Leçons par thèmes, quiz et mot du jour pour progresser pas à pas.</p><span class="go">Commencer →</span></a>
 </div>
-<p class="bas">© 2026 Fon IA · <a onclick="sortir()">Se déconnecter</a></p>
+<p class="bas">© 2026 Fon IA · <a id="rap" style="display:none" onclick="rappels()">🔔 Activer les rappels</a><span id="rapsep" style="display:none"> · </span><a onclick="sortir()">Se déconnecter</a></p>
 <script>
 const cle=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k));
 if(!cle){location.replace('index.html');}
 else{try{const u=JSON.parse(localStorage.getItem(cle)).user;document.getElementById('nom').textContent=(u.user_metadata?.full_name||'').split(' ')[0];if(!localStorage.getItem('fonprefs_'+u.id))location.replace('bienvenue.html');}catch(e){}}
+if('Notification' in window&&Notification.permission==='default'){document.getElementById('rap').style.display='inline';document.getElementById('rapsep').style.display='inline';}
+async function rappels(){
+  const r=await Notification.requestPermission();
+  if(r==='granted'){try{const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;await reg.showNotification('Fon IA',{body:"Super ! Je te rappellerai de t'entraîner.",icon:'icon-512.png'});}catch(e){}}
+  document.getElementById('rap').style.display='none';document.getElementById('rapsep').style.display='none';
+}
 function sortir(){if(!confirm('Voulez-vous vraiment vous déconnecter ?'))return;
 Object.keys(localStorage).filter(k=>/^sb-.*-auth-token$/.test(k)).forEach(k=>localStorage.removeItem(k));location.replace('index.html');}
 </script>

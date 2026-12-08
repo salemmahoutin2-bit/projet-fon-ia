@@ -16,6 +16,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#fff;color:#0f172a;min-h
 .scene{display:flex;align-items:center;gap:12px;margin-bottom:28px}
 .bulle{position:relative;border:2px solid #e2e8f0;border-radius:16px;padding:14px 18px;font-size:1.1rem;font-weight:600}
 .bulle::before{content:"";position:absolute;left:-8px;top:50%;width:14px;height:14px;background:#fff;border-left:2px solid #e2e8f0;border-bottom:2px solid #e2e8f0;transform:translateY(-50%) rotate(45deg)}
+.card{border:2px solid #e2e8f0;border-radius:18px;padding:22px;text-align:center}.card p{color:#64748b;margin-top:6px}.etat{font-weight:700;color:#0369a1;min-height:1.4em}
 .opts{display:flex;flex-direction:column;gap:12px}
 .opt{display:flex;justify-content:space-between;align-items:center;text-align:left;font:inherit;font-weight:700;background:#fff;color:#334155;border:2px solid #e2e8f0;border-bottom-width:4px;border-radius:16px;padding:16px 18px;cursor:pointer;transition:.15s}
 .opt:hover{background:#f8fafc}.opt.on{border-color:#38bdf8;background:#e0f2fe;color:#0369a1}
@@ -43,12 +44,14 @@ const S=[
  {t:'liste',m:"Regarde tout ce que tu pourras faire !",l:[['💬','Parle avec assurance',"Discute avec l'IA et écris avec le clavier Fon"],['📚','Enrichis ton vocabulaire',"Salutations, nombres, marché, famille…"],['🔥','Prends de bonnes habitudes',"Leçons courtes, XP et série de jours"]]},
  {t:'choix',k:'objectif',m:"Quel est ton objectif quotidien ?",o:[['5 min/jour','Tranquille'],['10 min/jour','Normal'],['15 min/jour','Intensif'],['20 min/jour','Extrême']],
   r:[25,50,75,100].map(n=>`Ça représente ${n} mots pour ta première semaine !`)},
+ {t:'notif',m:"Avec moi, tu n'oublieras pas de t'entraîner !"},
  {t:'choix',k:'depart',m:"Par quoi veux-tu commencer ?",o:['📘 Commencer par les bases',"💬 Discuter avec l'IA",'🧭 Déterminer mon niveau'],r:"Parfait, c'est parti !"}
 ];
 let i=0,sel=null;const rep={};
 const app=document.getElementById('app');
 function corps(s){
   if(s.t==='liste')return s.l.map(([a,b,c])=>`<div class="feat"><span>${a}</span><div><b>${b}</b><p>${c}</p></div></div>`).join('');
+  if(s.t==='notif')return `<div class="card"><div style="font-size:2.6rem">🔔</div><b>Rappels quotidiens</b><p>Reçois un petit rappel pour garder ta série de jours 🔥</p><button class="opt" style="margin-top:14px;justify-content:center;color:#0369a1" onclick="demandeNotif()">AUTORISER LES NOTIFICATIONS</button><p class="etat" id="notifEtat">${etatNotif()}</p></div>`;
   if(s.t==='choix')return s.o.map((o,k)=>Array.isArray(o)?`<button class="opt ${sel===k?'on':''}" onclick="pick(${k})">${o[0]}<small>${o[1]}</small></button>`:`<button class="opt ${sel===k?'on':''}" onclick="pick(${k})">${o}</button>`).join('');
   return '';
 }
@@ -61,6 +64,18 @@ function rend(){
   <div class="bas"><button class="cont" onclick="suite()" ${ok?'':'disabled'}>CONTINUER</button></div>`;
   if(sel===null)setTimeout(()=>{const e=document.querySelector('#mas svg');if(e&&e.getAttribute('class').includes('parle'))Mascotte.etat(e,'')},1400);
 }
+async function montreNotif(){
+  try{const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  await reg.showNotification('Fon IA',{body:"Super ! Je te rappellerai de t'entraîner.",icon:'icon-512.png'});}catch(e){}
+}
+function etatNotif(){
+  const p='Notification' in window?Notification.permission:'indisponible';
+  return {granted:'✅ Notifications activées',denied:'🚫 Notifications bloquées : tu pourras les activer dans les réglages du navigateur',indisponible:'Ton navigateur ne gère pas les notifications'}[p]||'';
+}
+async function demandeNotif(){
+  if('Notification' in window){const r=await Notification.requestPermission();if(r==='granted')montreNotif();}
+  const e=document.getElementById('notifEtat');if(e)e.textContent=etatNotif();
+}
 function pick(k){sel=k;rend();}
 function retour(){if(i>0){i--;sel=null;rend();}}
 function sauve(extra){localStorage.setItem('fonprefs_'+UID,JSON.stringify(Object.assign({done:1},rep,extra||{})));}
@@ -68,6 +83,7 @@ function passer(){sauve();location.replace('accueil.html');}
 function suite(){
   const s=S[i];
   if(s.k)rep[s.k]=sel;
+  if(s.t==='notif')rep.notif=('Notification' in window)?Notification.permission:'indisponible';
   if(s.k==='objectif')rep.motsSemaine=[25,50,75,100][sel];
   i++;sel=null;
   if(i>=S.length){sauve();location.replace(rep.depart===1?'index.html#ia':rep.depart===2?'niveau.html':'apprendre.html');return;}
