@@ -34,7 +34,7 @@ a.carte:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(29,78,216,.
 <script>
 const cle=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k));
 if(!cle){location.replace('index.html');}
-else{try{const u=JSON.parse(localStorage.getItem(cle)).user;document.getElementById('nom').textContent=(u.user_metadata?.full_name||'').split(' ')[0];}catch(e){}}
+else{try{const u=JSON.parse(localStorage.getItem(cle)).user;document.getElementById('nom').textContent=(u.user_metadata?.full_name||'').split(' ')[0];if(!localStorage.getItem('fonprefs_'+u.id))location.replace('bienvenue.html');}catch(e){}}
 function sortir(){if(!confirm('Voulez-vous vraiment vous déconnecter ?'))return;
 Object.keys(localStorage).filter(k=>/^sb-.*-auth-token$/.test(k)).forEach(k=>localStorage.removeItem(k));location.replace('index.html');}
 </script>
