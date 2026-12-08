@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fon IA — Test de niveau</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#fff;color:#0f172a;min-height:100vh;display:flex;justify-content:center}
+#app{width:100%;max-width:640px;padding:18px 20px 110px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.barre{flex:1;height:14px;background:#e2e8f0;border-radius:10px;overflow:hidden}
+.barre i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#1d4ed8);border-radius:10px;transition:width .4s}
+.pass{color:#94a3b8;font-weight:700;cursor:pointer;font-size:.85rem}
+.scene{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.bulle{position:relative;border:2px solid #e2e8f0;border-radius:16px;padding:14px 18px;font-size:1.1rem;font-weight:600}
+.bulle::before{content:"";position:absolute;left:-8px;top:50%;width:14px;height:14px;background:#fff;border-left:2px solid #e2e8f0;border-bottom:2px solid #e2e8f0;transform:translateY(-50%) rotate(45deg)}
+.mot{font-size:2rem;font-weight:800;text-align:center;margin:6px 0 22px}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{font:inherit;font-weight:700;text-align:left;background:#fff;color:#334155;border:2px solid #e2e8f0;border-bottom-width:4px;border-radius:16px;padding:16px 18px;cursor:pointer;transition:.15s}
+.opt:hover{background:#f8fafc;border-color:#38bdf8}
+.skip{margin-top:6px;background:none;border:none;color:#94a3b8;font:inherit;font-weight:700;cursor:pointer;padding:12px}
+.bas{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #e2e8f0;padding:16px 20px;display:flex;justify-content:center}
+.cont{width:100%;max-width:600px;font:inherit;font-weight:800;letter-spacing:1px;color:#fff;background:linear-gradient(135deg,#38bdf8,#1d4ed8);border:none;border-bottom:4px solid #1e3a8a;border-radius:16px;padding:14px;cursor:pointer}
+.niv{text-align:center;margin:10px 0 18px}.niv b{display:block;font-size:1.9rem;color:#1d4ed8}.niv span{color:#64748b}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="mascotte.js"></script>
+<script src="lecons.js"></script>
+<script>
+const cle=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k));
+let UID='';try{UID=JSON.parse(localStorage.getItem(cle)).user.id}catch(e){}
+if(!UID)location.replace('index.html');
+const app=document.getElementById('app'),mel=a=>a.sort(()=>Math.random()-.5),MAX=12;
+// Chaque thème est découpé en 4 quarts : palier 1 = début du thème … palier 4 = fin du thème
+const pool={1:[],2:[],3:[],4:[]};
+THEMES.forEach(t=>t.mots.forEach((w,i)=>pool[Math.min(4,Math.floor(i/t.mots.length*4)+1)].push({w,t})));
+let tier=1,bons=0,fait=0,file=[],cur=null,opts=[];
+const NIV=['Tout début','Débutant','Intermédiaire','Avancé','Expert'];
+function scene(txt,etat){return `<div class="scene"><div>${Mascotte.html(90,etat)}</div><div class="bulle">${txt}</div></div>`;}
+function haut(){return `<div class="top"><div class="barre"><i style="width:${Math.min(100,fait/MAX*100)}%"></i></div><a class="pass" onclick="location.replace('apprendre.html')">Passer</a></div>`;}
+function intro(){
+  app.innerHTML=haut()+scene("Je vais te poser quelques questions pour trouver ton niveau. Réponds sans stress !",'parle')+`<div class="bas"><button class="cont" onclick="palier()">COMMENCER</button></div>`;
+}
+function palier(){file=mel([...pool[tier]]).slice(0,3);bons=0;suivante();}
+function suivante(){
+  if(!file.length){
+    if(bons>=2&&tier<4){tier++;return palier();}
+    return fin(bons>=2?4:tier-1);
+  }
+  cur=file.shift();
+  const bonne=cur.w.f,autres=mel([...new Set(cur.t.mots.filter(x=>x.f!==bonne).map(x=>x.f))]).slice(0,3);
+  opts=mel([bonne,...autres]);
+  app.innerHTML=haut()+scene("Que veut dire ce mot ?",'')+`<div class="mot">${cur.w.m}</div><div class="opts">${opts.map((o,k)=>`<button class="opt" onclick="rep(${k})">${o}</button>`).join('')}<button class="skip" onclick="rep(-1)">JE NE SAIS PAS</button></div>`;
+}
+function rep(k){if(k>=0&&opts[k]===cur.w.f)bons++;fait++;suivante();}
+function fin(L){
+  let k=JSON.parse(localStorage.getItem('fonprog_'+UID)||'null')||{done:{},xp:0,streak:0,last:''};
+  k.done=k.done||{};let n=0;
+  THEMES.forEach(t=>{const nl=Math.floor(Math.floor(L/4*t.mots.length)/3);for(let i=0;i<nl;i++){k.done[t.id+i]=1;n++;}});
+  localStorage.setItem('fonprog_'+UID,JSON.stringify(k));
+  const p=JSON.parse(localStorage.getItem('fonprefs_'+UID)||'{}');p.done=1;p.niveauTest=L;localStorage.setItem('fonprefs_'+UID,JSON.stringify(p));
+  app.innerHTML=`<div class="top"><div class="barre"><i style="width:100%"></i></div></div>`+scene(L?'Bravo, tu connais déjà des choses !':"On va commencer par les bases, pas de souci !",'content')
+   +`<div class="niv"><span>Ton niveau</span><b>${NIV[L]}</b><span>${L?`Tu peux sauter ${n} leçon${n>1?'s':''}.`:'Tu commences à la première leçon.'}</span></div><div class="bas"><button class="cont" onclick="location.replace('apprendre.html')">COMMENCER À APPRENDRE</button></div>`;
+}
+intro();
+</script>
+</body>
+</html>

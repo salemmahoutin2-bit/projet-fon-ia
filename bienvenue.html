@@ -43,7 +43,7 @@ const S=[
  {t:'liste',m:"Regarde tout ce que tu pourras faire !",l:[['💬','Parle avec assurance',"Discute avec l'IA et écris avec le clavier Fon"],['📚','Enrichis ton vocabulaire',"Salutations, nombres, marché, famille…"],['🔥','Prends de bonnes habitudes',"Leçons courtes, XP et série de jours"]]},
  {t:'choix',k:'objectif',m:"Quel est ton objectif quotidien ?",o:[['5 min/jour','Tranquille'],['10 min/jour','Normal'],['15 min/jour','Intensif'],['20 min/jour','Extrême']],
   r:[25,50,75,100].map(n=>`Ça représente ${n} mots pour ta première semaine !`)},
- {t:'choix',k:'depart',m:"Par quoi veux-tu commencer ?",o:['📘 Commencer par les bases',"💬 Discuter avec l'IA"],r:"Parfait, c'est parti !"}
+ {t:'choix',k:'depart',m:"Par quoi veux-tu commencer ?",o:['📘 Commencer par les bases',"💬 Discuter avec l'IA",'🧭 Déterminer mon niveau'],r:"Parfait, c'est parti !"}
 ];
 let i=0,sel=null;const rep={};
 const app=document.getElementById('app');
@@ -70,7 +70,7 @@ function suite(){
   if(s.k)rep[s.k]=sel;
   if(s.k==='objectif')rep.motsSemaine=[25,50,75,100][sel];
   i++;sel=null;
-  if(i>=S.length){sauve();location.replace(rep.depart===1?'index.html#ia':'apprendre.html');return;}
+  if(i>=S.length){sauve();location.replace(rep.depart===1?'index.html#ia':rep.depart===2?'niveau.html':'apprendre.html');return;}
   rend();
 }
 rend();
