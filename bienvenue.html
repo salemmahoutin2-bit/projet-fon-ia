@@ -30,6 +30,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#fff;color:#0f172a;min-h
 <body>
 <div id="app"></div>
 <script src="mascotte.js"></script>
+<script src="push.js"></script>
 <script>
 const cle=Object.keys(localStorage).find(k=>/^sb-.*-auth-token$/.test(k));
 let UID='';try{UID=JSON.parse(localStorage.getItem(cle)).user.id}catch(e){}
@@ -73,7 +74,7 @@ function etatNotif(){
   return {granted:'✅ Notifications activées',denied:'🚫 Notifications bloquées : tu pourras les activer dans les réglages du navigateur',indisponible:'Ton navigateur ne gère pas les notifications'}[p]||'';
 }
 async function demandeNotif(){
-  if('Notification' in window){const r=await Notification.requestPermission();if(r==='granted')montreNotif();}
+  if('Notification' in window){const r=await Notification.requestPermission();if(r==='granted'){montreNotif();abonnerPush();}}
   const e=document.getElementById('notifEtat');if(e)e.textContent=etatNotif();
 }
 function pick(k){sel=k;rend();}

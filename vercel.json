@@ -1,10 +1,15 @@
 {
   "functions": {
-    "api/chat.js": {
-      "maxDuration": 30
-    }
+    "api/chat.js": { "maxDuration": 30 },
+    "api/rappels.js": { "maxDuration": 30 }
   },
   "routes": [
-    { "src": "/api/chat", "dest": "/api/chat.js" }
+    { "src": "/api/chat", "dest": "/api/chat.js" },
+    { "src": "/api/cle-publique", "dest": "/api/cle-publique.js" },
+    { "src": "/api/abonner", "dest": "/api/abonner.js" },
+    { "src": "/api/rappels", "dest": "/api/rappels.js" }
+  ],
+  "crons": [
+    { "path": "/api/rappels", "schedule": "0 17 * * *" }
   ]
 }
