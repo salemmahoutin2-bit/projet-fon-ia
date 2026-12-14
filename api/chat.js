@@ -16,7 +16,7 @@ export default async function handler(req, res) {
         }
 
         // Gemini 3 Flash — le plus rapide de la gamme Gemini 3, tier gratuit
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent`;
 
         const payload = {
             contents: contents,
@@ -39,7 +39,8 @@ export default async function handler(req, res) {
         const apiResponse = await fetch(url, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey   // la clé voyage dans un en-tête, pas dans l'adresse
             },
             body: JSON.stringify(payload),
             signal: controller.signal
